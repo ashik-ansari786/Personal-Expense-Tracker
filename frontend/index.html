@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Personal Expense Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="container">
+
+        <h1>Personal Expense Tracker</h1>
+
+        <p>Manage your money smartly!</p>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- NAVIGATION -->
+        <nav class="navigation">
+
+            <a href="#dashboard">Dashboard</a>
+            <a href="#transactions">Transactions</a>
+            <a href="#budget">Budget</a>
+            <a href="#reports">Reports</a>
+            <a href="#account">Account</a>
+
+        </nav>
+
+
+        <!-- DASHBOARD -->
+        <section id="dashboard">
+
+            <h2>Dashboard</h2>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Total Income</h3>
+                    <h2 id="income">₹0.00</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Total Expense</h3>
+                    <h2 id="expense">₹0.00</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Available Balance</h3>
+                    <h2 id="balance">₹0.00</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ADD TRANSACTION -->
+        <section id="transactions" class="form-section">
+
+            <h2>Add Transaction</h2>
+
+            <!-- novalidate allows backend validation messages to reach the user -->
+            <form id="transactionForm" novalidate onsubmit="event.preventDefault(); addTransaction();">
+
+                <label for="transactionType">Transaction Type</label>
+
+                <select id="transactionType" onchange="changeCategory()">
+
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+
+                </select>
+
+
+                <label for="category">Category</label>
+
+                <select id="category">
+
+                    <option value="Food">Food</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Education">Education</option>
+                    <option value="Other">Other</option>
+
+                </select>
+
+
+                <label for="expenseName">Transaction Name</label>
+
+                <input
+                    type="text"
+                    id="expenseName"
+                    placeholder="Enter transaction name"
+                    required
+                >
+
+
+                <label for="amount">Amount (₹)</label>
+
+                <input
+                    type="number"
+                    id="amount"
+                    placeholder="Enter amount"
+                    min="0.01"
+                    step="0.01"
+                    required
+                >
+
+
+                <label for="transactionDate">Date</label>
+
+                <input
+                    type="date"
+                    id="transactionDate"
+                    required
+                >
+
+
+                <button type="submit" id="addBtn">
+                    Add Transaction
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- SEARCH AND FILTER -->
+        <section class="filter-section">
+
+            <h2>Search and Filter</h2>
+
+            <label for="searchInput">Search Transaction</label>
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by name..."
+                oninput="filterTransactions()"
+            >
+
+
+            <label for="filterType">Transaction Type</label>
+
+            <select id="filterType" onchange="filterTransactions()">
+
+                <option value="all">All Transactions</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+
+            </select>
+
+
+            <label for="filterCategory">Category</label>
+
+            <select id="filterCategory" onchange="filterTransactions()">
+
+                <option value="all">All Categories</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Education">Education</option>
+                <option value="Salary">Salary</option>
+                <option value="Pocket Money">Pocket Money</option>
+                <option value="Scholarship">Scholarship</option>
+                <option value="Other">Other</option>
+
+            </select>
+
+
+            <button type="button" onclick="clearFilters()">
+                Clear Filters
+            </button>
+
+        </section>
+
+
+        <!-- TRANSACTION HISTORY -->
+        <section>
+
+            <h2>Transaction History</h2>
+
+            <div class="data-section">
+
+                <button
+                    type="button"
+                    id="deleteAllBtn"
+                    onclick="deleteAllTransactions()"
+                >
+                    Delete All Transactions
+                </button>
+
+            </div>
+
+
+            <h2>Income History</h2>
+
+            <div id="incomeList">
+
+                <p>No income transactions found.</p>
+
+            </div>
+
+
+            <h2>Expense History</h2>
+
+            <div id="expenseList">
+
+                <p>No expense transactions found.</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- BUDGET MANAGEMENT -->
+        <section id="budget" class="form-section">
+
+            <h2>Monthly Budget Management</h2>
+
+            <label for="budgetAmount">Set Monthly Budget (₹)</label>
+
+            <input
+                type="number"
+                id="budgetAmount"
+                placeholder="Enter monthly budget"
+                min="0"
+            >
+
+            <button type="button" onclick="setBudget()">
+                Save Budget
+            </button>
+
+            <h3 id="budgetDisplay">Monthly Budget: ₹0</h3>
+
+            <h3 id="remainingBudget">Remaining Budget: ₹0</h3>
+
+            <div class="budget-progress">
+
+                <div id="budgetProgressBar"></div>
+
+            </div>
+
+            <p id="budgetMessage">
+                Set your budget to start tracking.
+            </p>
+
+        </section>
+
+
+        <!-- MONTHLY REPORT -->
+        <section id="reports" class="report-section">
+
+            <h2>Monthly Report</h2>
+
+            <label for="reportMonth">Select Month</label>
+
+            <input
+                type="month"
+                id="reportMonth"
+            >
+
+            <button type="button" onclick="generateReport()">
+                Generate Report
+            </button>
+
+
+            <h3 id="monthlyIncome">
+                Monthly Income: ₹0
+            </h3>
+
+            <h3 id="monthlyExpense">
+                Monthly Expense: ₹0
+            </h3>
+
+            <h3 id="monthlySavings">
+                Monthly Savings: ₹0
+            </h3>
+
+
+            <h3>Category-wise Expenses</h3>
+
+            <div id="categoryReport">
+
+                <p>No report available.</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHARTS -->
+        <section class="chart-section">
+
+            <h2>Financial Charts</h2>
+
+            <div class="chart-container">
+
+                <h3>Income vs Expense</h3>
+
+                <canvas id="financeChart"></canvas>
+
+            </div>
+
+
+            <div class="chart-container">
+
+                <h3>Category-wise Expense</h3>
+
+                <canvas id="categoryChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+        <!-- CSV MANAGEMENT -->
+        <section class="csv-section">
+
+            <h2>Data Management</h2>
+
+            <h3>Export Transactions</h3>
+
+            <button type="button" onclick="exportCSV()">
+                Export CSV
+            </button>
+
+
+            <h3>Import Transactions</h3>
+
+            <label for="csvFile">Select CSV File</label>
+
+            <input
+                type="file"
+                id="csvFile"
+                accept=".csv"
+            >
+
+            <button type="button" onclick="importCSV()">
+                Import CSV
+            </button>
+
+        </section>
+
+
+        <!-- ACCOUNT UI -->
+        <section id="account" class="form-section">
+
+            <h2>Account Management</h2>
+
+            <div class="account-card">
+
+                <h3>Login</h3>
+
+                <form id="loginForm" onsubmit="event.preventDefault(); loginUser();">
+
+                    <label for="loginEmail">Email</label>
+
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        placeholder="Enter your email"
+                    >
+
+                    <label for="loginPassword">Password</label>
+
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        placeholder="Enter password"
+                    >
+
+                    <button type="submit">
+                        Login
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <div class="account-card">
+
+                <h3>Registration</h3>
+
+                <form id="registerForm" onsubmit="event.preventDefault(); registerUser();">
+
+                    <label for="registerName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="registerName"
+                        placeholder="Enter your name"
+                    >
+
+                    <label for="registerEmail">Email</label>
+
+                    <input
+                        type="email"
+                        id="registerEmail"
+                        placeholder="Enter your email"
+                    >
+
+                    <label for="registerPassword">Password</label>
+
+                    <input
+                        type="password"
+                        id="registerPassword"
+                        placeholder="Create password"
+                    >
+
+                    <button type="submit">
+                        Register
+                    </button>
+
+                </form>
+
+            </div>
+
+            <p>
+                Note: Login and Registration are frontend demonstrations.
+                Real authentication requires a secure backend.
+            </p>
+
+        </section>
+
+
+        <!-- PROFILE AND SETTINGS -->
+        <section class="form-section">
+
+            <h2>Profile and Settings</h2>
+
+            <label for="profileName">Profile Name</label>
+
+            <input
+                type="text"
+                id="profileName"
+                placeholder="Enter profile name"
+            >
+
+            <label for="currency">Currency</label>
+
+            <select id="currency">
+
+                <option value="INR">Indian Rupee (₹)</option>
+                <option value="USD">US Dollar ($)</option>
+
+            </select>
+
+            <button type="button" onclick="saveSettings()">
+                Save Settings
+            </button>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="container">
+
+        <p>
+            Personal Expense Tracker | Student Project
+        </p>
+
+        <p>
+            Built using HTML, CSS, JavaScript and Chart.js
+        </p>
+
+    </footer>
+
+
+    <!-- CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>

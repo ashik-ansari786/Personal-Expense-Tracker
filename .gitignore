@@ -1,0 +1,4 @@
+backend/target/
+backend/src/main/resources/application.properties
+.env
+*.log
